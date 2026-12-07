@@ -1,0 +1,197 @@
+name: quickticket
+
+services:
+  # =========================================================
+  #  Bases de données (une par service)
+  # =========================================================
+  catalog-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${CATALOG_DB_USER}
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD}
+      POSTGRES_DB: ${CATALOG_DB_NAME}
+    volumes:
+      - catalog-db-data:/var/lib/postgresql/data
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  orders-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${ORDERS_DB_USER}
+      POSTGRES_PASSWORD: ${ORDERS_DB_PASSWORD}
+      POSTGRES_DB: ${ORDERS_DB_NAME}
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+      # Joué UNE SEULE fois, à la création de la base (volume vide) : crée la table orders.
+      - ./db/orders-init.sql:/docker-entrypoint-initdb.d/orders-init.sql:ro
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # =========================================================
+  #  File d'attente + serveur de mail de test
+  # =========================================================
+  redis:
+    image: redis:7-alpine
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"          # boîte de réception web (visible depuis le navigateur)
+    networks: [backend]
+    restart: unless-stopped
+
+  # =========================================================
+  #  Tâche ponctuelle : crée la table concerts et la remplit
+  # =========================================================
+  catalog-seed:
+    build: ./catalog-api
+    image: quickticket-catalog:local      # même image que catalog-api (build une seule fois)
+    command: python seed.py
+    environment:
+      DB_HOST: catalog-db
+      DB_PORT: "5432"
+      DB_USER: ${CATALOG_DB_USER}
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      DB_NAME: ${CATALOG_DB_NAME}
+      DEPLOYED_BY: ${DEPLOYED_BY}          # config.py exige cette variable, même pour seed.py
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    networks: [backend]
+    restart: "no"                         # tâche ponctuelle : doit finir en Exited(0), pas de boucle
+
+  # =========================================================
+  #  APIs
+  # =========================================================
+  catalog-api:
+    build: ./catalog-api
+    image: quickticket-catalog:local
+    environment:
+      DB_HOST: catalog-db
+      DB_PORT: "5432"
+      DB_USER: ${CATALOG_DB_USER}
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      DB_NAME: ${CATALOG_DB_NAME}
+      DEPLOYED_BY: ${DEPLOYED_BY}
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+      catalog-seed:
+        condition: service_completed_successfully   # n'démarre qu'une fois la table remplie
+    networks: [frontend, backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 15s
+
+  orders-api:
+    build: ./orders-api
+    environment:
+      DB_HOST: orders-db
+      DB_PORT: "5432"
+      DB_USER: ${ORDERS_DB_USER}
+      DB_PASSWORD: ${ORDERS_DB_PASSWORD}
+      DB_NAME: ${ORDERS_DB_NAME}
+      CATALOG_URL: http://catalog-api:8000
+      REDIS_URL: redis://redis:6379
+      QUEUE_NAME: tickets
+      PORT: "3000"                        # le code met 4000 par défaut : je force 3000
+    depends_on:
+      orders-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      catalog-api:
+        condition: service_healthy
+    networks: [frontend, backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+
+  # =========================================================
+  #  Worker (aucun port publié ni nom fixe -> reste scalable, cf. E5)
+  # =========================================================
+  worker:
+    build: ./worker
+    environment:
+      REDIS_URL: redis://redis:6379
+      ORDERS_URL: http://orders-api:3000
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      DEPLOYED_BY: ${DEPLOYED_BY}
+      QUEUE_NAME: tickets
+      MAIL_FROM: billetterie@quickticket.test
+      PROCESSING_SECONDS: "3"
+    depends_on:
+      redis:
+        condition: service_healthy
+      orders-api:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      # Pas de port : on surveille la fraîcheur du fichier heartbeat touché à chaque tour de boucle.
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(0 if (time.time()-os.path.getmtime('/tmp/worker-heartbeat'))<15 else 1)"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 20s
+
+  # =========================================================
+  #  Web (seul point d'entrée du navigateur)
+  # =========================================================
+  web:
+    build: ./web
+    environment:
+      CATALOG_URL: http://catalog-api:8000
+      ORDERS_URL: http://orders-api:3000
+    ports:
+      - "8080:80"            # le site
+    depends_on:
+      catalog-api:
+        condition: service_healthy
+      orders-api:
+        condition: service_healthy
+    networks: [frontend]      # frontend uniquement -> web ne voit pas les bases ni redis (E4)
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 5s
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  catalog-db-data:
+  orders-db-data:

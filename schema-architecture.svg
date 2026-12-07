@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 860" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="1000" height="860" fill="#ffffff"/>
+  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">QuickTicket — Architecture Docker (Marwane KABIL)</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPub" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- Host boundary -->
+  <rect x="30" y="60" width="940" height="640" rx="14" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="46" y="82" font-size="13" fill="#64748b" font-style="italic">Ma machine (hôte) — seuls 2 ports sont publiés</text>
+
+  <!-- Navigateur (outside) -->
+  <rect x="60" y="110" width="170" height="60" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="145" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#3730a3">Navigateur</text>
+  <text x="145" y="157" text-anchor="middle" font-size="11" fill="#4f46e5">(l'utilisateur)</text>
+
+  <!-- web -->
+  <rect x="420" y="105" width="190" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="515" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">web (nginx)</text>
+  <text x="515" y="152" text-anchor="middle" font-size="11" fill="#1d4ed8">statique + reverse-proxy · :80</text>
+
+  <!-- mailpit -->
+  <rect x="770" y="105" width="190" height="70" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text x="865" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">mailpit</text>
+  <text x="865" y="148" text-anchor="middle" font-size="11" fill="#c2410c">SMTP :1025 · web :8025</text>
+
+  <!-- catalog-api -->
+  <rect x="250" y="300" width="190" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="345" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">catalog-api</text>
+  <text x="345" y="347" text-anchor="middle" font-size="11" fill="#15803d">Python/FastAPI · :8000</text>
+
+  <!-- orders-api -->
+  <rect x="560" y="300" width="190" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="655" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">orders-api</text>
+  <text x="655" y="347" text-anchor="middle" font-size="11" fill="#15803d">Node/Express · :3000</text>
+
+  <!-- worker -->
+  <rect x="790" y="300" width="170" height="70" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="875" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#854d0e">worker</text>
+  <text x="875" y="347" text-anchor="middle" font-size="11" fill="#a16207">Python · aucun port</text>
+
+  <!-- catalog-seed -->
+  <rect x="60" y="500" width="160" height="66" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="140" y="527" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">catalog-seed</text>
+  <text x="140" y="545" text-anchor="middle" font-size="10.5" fill="#475569">tâche ponctuelle</text>
+  <text x="140" y="559" text-anchor="middle" font-size="10.5" fill="#475569">→ Exited (0)</text>
+
+  <!-- catalog-db -->
+  <rect x="250" y="500" width="190" height="66" rx="10" fill="#fae8ff" stroke="#a21caf" stroke-width="2"/>
+  <text x="345" y="527" text-anchor="middle" font-size="14" font-weight="700" fill="#86198f">catalog-db</text>
+  <text x="345" y="546" text-anchor="middle" font-size="11" fill="#a21caf">PostgreSQL 16 · concerts</text>
+
+  <!-- redis -->
+  <rect x="470" y="500" width="150" height="66" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="545" y="527" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">redis</text>
+  <text x="545" y="546" text-anchor="middle" font-size="11" fill="#dc2626">file · :6379</text>
+
+  <!-- orders-db -->
+  <rect x="650" y="500" width="190" height="66" rx="10" fill="#fae8ff" stroke="#a21caf" stroke-width="2"/>
+  <text x="745" y="527" text-anchor="middle" font-size="14" font-weight="700" fill="#86198f">orders-db</text>
+  <text x="745" y="546" text-anchor="middle" font-size="11" fill="#a21caf">PostgreSQL 16 · commandes</text>
+
+  <!-- ===== Arrows ===== -->
+  <!-- Navigateur -> web (published) -->
+  <line x1="230" y1="138" x2="418" y2="138" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowPub)"/>
+  <text x="300" y="128" font-size="11.5" font-weight="700" fill="#15803d">:8080 → :80</text>
+
+  <!-- Navigateur -> mailpit (published), routed along top -->
+  <polyline points="145,110 145,95 865,95 865,103" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowPub)"/>
+  <text x="560" y="90" font-size="11.5" font-weight="700" fill="#15803d">boîte mail de test  :8025</text>
+
+  <!-- web -> catalog-api -->
+  <line x1="470" y1="175" x2="360" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="300" y="235" font-size="10.5" fill="#334155">/api/concerts</text>
+  <text x="300" y="248" font-size="10.5" fill="#334155">/api/about  :8000</text>
+
+  <!-- web -> orders-api -->
+  <line x1="560" y1="175" x2="650" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="600" y="240" font-size="10.5" fill="#334155">/api/orders  :3000</text>
+
+  <!-- orders-api -> catalog-api (reserve) -->
+  <line x1="558" y1="328" x2="442" y2="328" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="460" y="320" font-size="10.5" fill="#334155">reserve :8000</text>
+
+  <!-- catalog-api -> catalog-db -->
+  <line x1="345" y1="370" x2="345" y2="498" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="352" y="440" font-size="10.5" fill="#334155">:5432</text>
+
+  <!-- catalog-seed -> catalog-db -->
+  <line x1="222" y1="533" x2="248" y2="533" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="150" y="585" font-size="10" fill="#475569">:5432 (crée la table une fois)</text>
+
+  <!-- orders-api -> redis -->
+  <line x1="625" y1="370" x2="565" y2="498" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="560" y="440" font-size="10.5" fill="#334155">lPush :6379</text>
+
+  <!-- orders-api -> orders-db -->
+  <line x1="690" y1="370" x2="735" y2="498" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="720" y="440" font-size="10.5" fill="#334155">:5432</text>
+
+  <!-- worker -> redis (brpop) -->
+  <line x1="800" y1="360" x2="615" y2="512" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="648" y="470" font-size="10.5" fill="#334155">brpop :6379</text>
+
+  <!-- worker -> mailpit (SMTP) -->
+  <line x1="875" y1="298" x2="875" y2="177" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="882" y="245" font-size="10.5" fill="#334155">SMTP :1025</text>
+
+  <!-- worker -> orders-api (issued) -->
+  <line x1="788" y1="345" x2="752" y2="345" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="690" y="392" font-size="10" fill="#334155">/internal issued :3000</text>
+
+  <!-- ===== Legend: networks ===== -->
+  <rect x="30" y="712" width="640" height="130" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="46" y="734" font-size="14" font-weight="700" fill="#0f172a">Réseaux (qui voit qui)</text>
+
+  <rect x="46" y="746" width="16" height="16" rx="3" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="70" y="759" font-size="12" fill="#1e3a8a" font-weight="700">frontend</text>
+  <text x="140" y="759" font-size="11.5" fill="#334155">web · catalog-api · orders-api</text>
+
+  <rect x="46" y="774" width="16" height="16" rx="3" fill="#fde68a" stroke="#ca8a04"/>
+  <text x="70" y="787" font-size="12" fill="#854d0e" font-weight="700">backend</text>
+  <text x="140" y="787" font-size="11.5" fill="#334155">catalog-api · orders-api · worker · redis · mailpit · catalog-db · orders-db · catalog-seed</text>
+
+  <text x="46" y="815" font-size="11.5" fill="#475569">→ web est sur <tspan font-weight="700">frontend uniquement</tspan> : il ne peut pas joindre les bases ni redis (épreuve E4).</text>
+  <text x="46" y="832" font-size="11.5" fill="#475569">→ les deux API sont sur les 2 réseaux : elles font le pont entre le web et les données.</text>
+
+  <!-- ===== Legend: published / volumes ===== -->
+  <rect x="686" y="712" width="284" height="130" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="702" y="734" font-size="14" font-weight="700" fill="#0f172a">Publié vers l'hôte</text>
+  <line x1="702" y1="748" x2="730" y2="748" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowPub)"/>
+  <text x="740" y="752" font-size="11.5" fill="#334155">web :8080  ·  mailpit :8025</text>
+  <text x="702" y="772" font-size="11.5" fill="#475569">Visible navigateur : le site + la boîte mail.</text>
+  <text x="702" y="788" font-size="11.5" fill="#475569">Tout le reste = privé (non publié).</text>
+  <text x="702" y="812" font-size="14" font-weight="700" fill="#0f172a">Volumes (survivent à down)</text>
+  <text x="702" y="832" font-size="11.5" fill="#475569">catalog-db-data · orders-db-data</text>
+</svg>

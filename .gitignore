@@ -1,0 +1,12 @@
+# Secrets : ne JAMAIS publier
+.env
+**/.env
+
+# Dépendances / caches
+node_modules/
+__pycache__/
+*.pyc
+
+# Fichiers hors rendu
+TP-Note-QuickTicket-Sujet.pdf
+Document sans titre.pdf

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickTicket — la scène, sans la file d'attente</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <nav>
+    <a class="brand" href="#top"><span class="mark">◆</span> QuickTicket</a>
+    <div class="links">
+      <a href="#concerts-section">Concerts</a>
+      <a href="#order-section">Réserver</a>
+      <a href="#orders-section">Commandes</a>
+    </div>
+  </nav>
+
+  <header id="top" class="hero">
+    <p class="eyebrow">Saison 2027</p>
+    <h1>La scène,<br><em>sans la file d'attente.</em></h1>
+    <p class="lead">Choisissez un concert, réservez en dix secondes. Votre billet est fabriqué en coulisses et arrive par e-mail.</p>
+    <a class="cta" href="#order-section">Réserver une place</a>
+    <dl class="stats">
+      <div><dt id="stat-concerts">—</dt><dd>concerts</dd></div>
+      <div><dt id="stat-seats">—</dt><dd>places restantes</dd></div>
+      <div><dt id="stat-orders">—</dt><dd>commandes</dd></div>
+    </dl>
+  </header>
+
+  <main>
+    <section id="concerts-section">
+      <h2>À l'affiche</h2>
+      <p id="concerts-error" class="error hidden"></p>
+      <div id="concerts" class="cards"></div>
+    </section>
+
+    <section id="order-section">
+      <h2>Réserver</h2>
+      <form id="order-form" class="panel">
+        <label>Concert
+          <select id="concert" required></select>
+        </label>
+        <label>Places
+          <input id="quantity" type="number" min="1" max="10" value="2" required>
+        </label>
+        <label>Nom
+          <input id="name" type="text" placeholder="Ada Lovelace" required>
+        </label>
+        <label>E-mail
+          <input id="email" type="email" placeholder="ada@example.com" required>
+        </label>
+        <button type="submit">Commander</button>
+      </form>
+      <p id="order-message" class="message hidden"></p>
+    </section>
+
+    <section id="orders-section">
+      <h2>Commandes</h2>
+      <p class="hint">Le billet est fabriqué en arrière-plan : la commande passe de « en attente » à « billet envoyé ».</p>
+      <p id="orders-error" class="error hidden"></p>
+      <div class="panel table-wrap">
+        <table>
+          <thead>
+            <tr><th>N°</th><th>Concert</th><th>Places</th><th>Client</th><th>État</th><th>Billet</th></tr>
+          </thead>
+          <tbody id="orders"></tbody>
+        </table>
+        <p id="orders-empty" class="empty">Aucune commande pour l'instant.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>QuickTicket · plateforme de démonstration</span>
+    <span id="about">Déployé par : —</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

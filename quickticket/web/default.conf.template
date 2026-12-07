@@ -1,0 +1,36 @@
+# Configuration nginx de QuickTicket.
+#
+# Ce fichier est un MODELE : ${CATALOG_URL} et ${ORDERS_URL} sont remplaces par
+# les variables d'environnement du conteneur au demarrage. L'image officielle
+# nginx le fait toute seule pour les fichiers places dans /etc/nginx/templates/
+# (voir la page Docker Hub de nginx, « Using environment variables »).
+#
+#   CATALOG_URL  adresse de catalog-api, forme  http://<nom>:<port>
+#   ORDERS_URL   adresse de orders-api,  forme  http://<nom>:<port>
+
+server {
+  listen 80;
+  server_name _;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  # La page web (fichiers du dossier public/)
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  # Les trois seules routes de l'API ouvertes au navigateur.
+  # Tout le reste (/concerts/1/reserve, /internal/...) reste prive.
+  location = /api/concerts {
+    proxy_pass ${CATALOG_URL}/concerts;
+  }
+
+  location = /api/about {
+    proxy_pass ${CATALOG_URL}/about;
+  }
+
+  location = /api/orders {
+    proxy_pass ${ORDERS_URL}/orders;
+  }
+}
