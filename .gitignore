@@ -10,3 +10,6 @@ __pycache__/
 # Fichiers hors rendu
 TP-Note-QuickTicket-Sujet.pdf
 Document sans titre.pdf
+
+# Source du dossier (on ne publie que le PDF)
+KABIL-Marwane-dossier.md
